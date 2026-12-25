@@ -16,7 +16,9 @@ class RepairDesk(unittest.TestCase):
             self.assertEqual(h.interpret('In the van', installed, 'unknown')['action'], expected)
 
     def test_review_ambiguous(self):
-        for msg in ['wrong job', 'शायद', 'not with me', 'van or courier', 'hello']:
+        for msg in ['wrong job', 'शायद', 'not with me', 'van or courier', 'hello',
+                    'uninstalled', 'will install', 'courier coming', 'nahi lagaya lagaya',
+                    'replacement', 'installed?', 'कूरियर आ रहा है', 'कल लगाऊँगा']:
             self.assertEqual(h.interpret(msg, 'yes', 'unknown')['action'], 'clarify')
 
     def test_no_receipt_from_voice(self):

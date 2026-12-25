@@ -38,16 +38,25 @@ def interpret(text, installed, custody):
     """Conservative suggestions for a small, explicit demo vocabulary."""
     decide(installed, custody)
     msg = re.sub(r'[.,!?।]', ' ', text.lower()).strip()
-    if re.search(r'other job|wrong job|दूसर|दुसर|गलत|maybe|शायद| or | या ', msg):
+    if '?' in text or re.search(
+            r'other job|wrong job|दूसर|दुसर|गलत|maybe|शायद| or | या |कल|बाद में|आ रहा|आएगा|दूँगा|लगाऊ'
+            r'|\b(tomorrow|later|will|would|might|may|should|could|coming|waiting|pending|scheduled|'
+            r'uninstalled|removed|unsure|probably|if|aayega|lagana|lagaunga|dunga)\b', msg):
         return decide('unclear', 'unknown')
     neg = re.search(r'\b(not|never|no|nahi|nahin|didn.t)\b|नहीं|नही', msg)
-    install = re.search(r'install|replac|change|lagaya|लगाया|लगा|बदल|चेंज|इंस्टॉल', msg)
-    courier = re.search(r'courier|कूरियर|कोरियर', msg)
+    install = re.findall(r'\b(?:installed|replaced|changed|lagaya)\b|लगाया|लगा(?![\u0900-\u097f])|बदला|चेंज|इंस्टॉल', msg)
+    if neg and re.search(r'\b(?:install|replace|change)\b', msg):
+        install.append('negative verb')
+    courier = re.search(r'\bcourier\b|कूरियर|कोरियर', msg)
     van = re.search(r'\bvan\b|गाड़ी|वैन|मेरे पास|with me', msg)
     if (van and courier) or (neg and (van or courier)) or re.search(r' but |लेकिन|परंतु', msg):
         return decide('unclear', 'unknown')
+    if len(install) > 1:
+        return decide('unclear', 'unknown')
     if install:
-        installed, custody = ('no' if neg else 'yes'), 'unknown'
+        answer = 'no' if neg else 'yes'
+        if answer != installed:
+            installed, custody = answer, 'unknown'
     if courier or van:
         custody = 'courier' if courier else 'with tech'
     if not (install or courier or van) or installed == 'unclear':
