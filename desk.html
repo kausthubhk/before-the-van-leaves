@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before the Van Leaves · Repair desk</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f3eb;color:#172b29;margin:0;font:16px/1.45 system-ui}
+main{width:min(910px,94%);margin:5vh auto}header,section,article{padding:clamp(16px,3vw,30px)}
+header{background:#113d39;color:white;border-radius:20px 20px 0 0}
+h1,h2,p{margin:6px 0 14px}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.045em}
+small{font:700 12px monospace;letter-spacing:1px;text-transform:uppercase}
+section{background:white;border-radius:0 0 20px 20px}article{background:#e8efeb;border-radius:14px;margin-bottom:18px}
+button,input{font:inherit;border-radius:9px;padding:10px 14px;border:1px solid #b7c8c3;background:white;color:inherit;margin:4px 0}
+button{cursor:pointer}button:hover{border-color:#113d39}button:disabled{opacity:.5;cursor:default}
+.primary{background:#176758;color:white}input{width:100%}#status{color:#784300}
+#prompt{font-size:1.4em}#history{padding-left:22px}li{margin:6px 0}#player{vertical-align:middle;max-width:100%}
+</style>
+<main>
+<header><small>Repair desk &nbsp; / &nbsp; Training job 042</small>
+<h1>Before the Van Leaves</h1>
+One control board issued · Warranty exchange · Return required</header>
+<section>
+<article aria-live="polite">
+<small id="part">Installation unconfirmed</small>
+<h2 id="prompt" lang="hi">क्या आपने नया बोर्ड लगाया था?</h2>
+<p id="summary">Was the replacement installed?</p>
+<button id="hear" disabled>Hear in Hindi</button> <audio id="player" controls hidden></audio>
+</article>
+<label for="answer"><b>Technician report</b></label>
+<form id="turn">
+<input id="answer" maxlength="250" required placeholder="Speak or type a short reply" autocomplete="off">
+<button type="button" id="record" disabled>Record reply</button>
+<button class="primary">Review answer</button>
+<button type="button" id="reset">Reset job</button>
+</form>
+<p id="mode"></p>
+<div id="examples">Try a reply &nbsp;
+<button>Not installed</button> <button>Installed</button> <button>In the van</button> <button>Courier ko diya</button>
+</div>
+<p id="status" role="status"></p>
+<button id="accept" class="primary" hidden>Confirm report</button>
+<hr>
+<small>Job history · Warehouse receipt pending</small>
+<ol id="history"></ol>
+No stock or billing changes. Use fictional details only.
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const initial={installed:'unclear',custody:'unknown',action:'clarify'};
+let job=initial, proposed=null, recorder, playback, version=0;
+const labels={'clarify':'Was the replacement installed?', 'ask custody':'Where is the removed board?',
+'locate unused':'Where is the unused replacement?', 'return pending':'Removed board with technician. Return pending.',
+'receipt pending':'Removed board with courier. Await receipt.', 'unused courier':'Unused replacement with courier. Await receipt.',
+'unused van':'Unused replacement in van. Return pending.'};
+function cancel(){
+ version++; proposed=null; el('accept').hidden=true; el('status').textContent='';
+ el('player').pause(); el('player').hidden=true;
+}
+async function send(path,body){
+ const response=await fetch('/'+path,{method:'POST',body:body instanceof Blob?body:JSON.stringify(body)});
+ if(!response.ok) throw Error('Could not complete this turn. Try the typed controls.');
+ return response.json();
+}
+el('answer').oninput=cancel;
+el('examples').onclick=e=>{
+ if(e.target.tagName==='BUTTON'){cancel();el('answer').value=e.target.textContent; el('turn').requestSubmit()}
+};
+el('turn').onsubmit=async e=>{
+ e.preventDefault();cancel();const v=version;
+ const text=el('answer').value;
+ try{
+  const result=await send('preview',{text,installed:job.installed,custody:job.custody});
+  if(v!==version)return;
+  el('status').textContent='Next step · '+labels[result.action];
+  proposed={text,result}; el('accept').hidden=false;
+ }catch(err){if(v===version)el('status').textContent=err.message}
+};
+el('accept').onclick=()=>{
+ if(!proposed)return;
+ const {text,result}=proposed;
+ job=result;cancel();
+ el('part').textContent={yes:'Removed board',no:'Unused replacement',unclear:'Confirm installation'}[job.installed];
+ el('prompt').textContent=job.question;el('summary').textContent=labels[job.action];
+ const row=document.createElement('li'); row.textContent=text+' → '+labels[job.action];el('history').prepend(row);
+ el('answer').value='';
+};
+el('reset').onclick=()=>location.reload();
+el('hear').onclick=async()=>{
+ cancel();const v=version;
+ try{
+  const {wav}=await send('speak',{action:job.action}); if(v!==version)return;
+  const p=el('player');p.src='data:audio/wav;base64,'+wav;p.hidden=false;await p.play();
+ }catch(err){if(v===version)el('status').textContent=err.message}
+};
+el('record').onclick=async()=>{
+ if(recorder?.state==='recording'){recorder.stop();return}
+ cancel();const v=version;let stream;
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(v!==version){stream.getTracks().forEach(t=>t.stop());return}
+  const rec=new MediaRecorder(stream,{mimeType:'audio/webm'});recorder=rec;
+  const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+  rec.onstop=async()=>{
+   stream.getTracks().forEach(t=>t.stop());el('record').textContent='Record reply';
+   if(v!==version)return;
+   el('status').textContent='Transcribing…';
+   try{
+    const {text}=await send('listen',new Blob(chunks,{type:'audio/webm'}));
+    if(v===version){el('answer').value=text;el('status').textContent='Check the transcript before reviewing.'}
+   }catch(err){if(v===version)el('status').textContent=err.message}
+  };
+  rec.start();el('record').textContent='Stop and transcribe';
+  setTimeout(()=>{if(rec.state==='recording')rec.stop()},12000);
+ }catch{stream?.getTracks().forEach(t=>t.stop());el('status').textContent='Microphone unavailable. Type a reply.'}
+};
+fetch('/status').then(r=>r.json()).then(({voice})=>{
+ el('mode').textContent=voice?'Voice enabled · Recordings up to 12s go to Sarvam. Review text before confirming.':'Offline demo · Type or tap an example. Voice requires a server key.';
+ el('hear').disabled=!voice;el('record').disabled=!voice||!window.MediaRecorder?.isTypeSupported('audio/webm');
+});
+</script>
+</html>
