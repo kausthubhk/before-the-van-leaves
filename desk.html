@@ -43,6 +43,7 @@ article{background:var(--mint);padding:20px;border-radius:12px;margin:18px 0}
 #languageBar{margin-top:15px}
 #languageBar button,select{padding:7px 10px}
 select{border:1px solid #b7c9c1;background:white;border-radius:8px;font:inherit;color:inherit}
+#translation:not(:empty){margin-top:10px;font-size:18px}
 #tag{margin:12px 0;font-size:14px;overflow-wrap:anywhere}
 #copy{padding:6px 10px;margin-top:6px}
 .actions{flex-wrap:wrap}
@@ -102,7 +103,12 @@ footer{margin:18px 0}
 <button id="hear" disabled>
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
 <span>Hear in Hindi</span></button><audio id="player" hidden></audio>
+<select id="language" aria-label="Translate prompt into" disabled>
+<option value="mr-IN">Marathi</option><option value="ta-IN">Tamil</option><option value="kn-IN">Kannada</option>
+</select>
+<button id="translate" disabled>Translate</button>
 </div>
+<p id="translation" role="status"></p>
 </article>
 <form id="turn">
 <label for="answer">Technician report</label>
@@ -174,6 +180,7 @@ function notice(message=''){
 }
 function controls(){
  el('hear').disabled=!voice || busy;
+ el('language').disabled=el('translate').disabled=!voice || busy;
  el('record').disabled=!voice || !canRecord || busy;
  el('workspace').inert=busy;
  el('jobs').inert=busy;
@@ -199,6 +206,7 @@ function badge(node,state){
 }
 function show(next){
  cancel();
+ clearTranslation();
  job=next;
  el('workspace').hidden=false;
  el('turn').reset();
@@ -320,6 +328,27 @@ el('turn').onsubmit=async e=>{
 };
 el('accept').onclick=()=>{if(proposed)save('report',proposed)};
 el('edit').onclick=()=>{cancel();el('answer').focus()};
+let translationVersion=0;
+function clearTranslation(){
+ translationVersion++;
+ el('translation').textContent='';
+ el('translate').disabled=!voice || busy;
+}
+el('language').onchange=clearTranslation;
+el('translate').onclick=async()=>{
+ const v=++translationVersion, language=el('language').value;
+ const output=el('translation');
+ output.lang='en';
+ output.textContent='Translating…';
+ el('translate').disabled=true;
+ try{
+  const {text}=await request('translate',{action:job.action,language});
+  if(v!==translationVersion)return;
+  output.lang=language;
+  output.textContent=job.expected_sku ? job.expected_sku+' · '+text : text;
+ }catch{if(v===translationVersion)output.textContent='Translation unavailable. Use the original prompt.'}
+ finally{if(v===translationVersion)el('translate').disabled=!voice || busy}
+};
 el('player').onended=stopAudio;
 el('hear').onclick=async()=>{
  const label=el('hear').querySelector('span');

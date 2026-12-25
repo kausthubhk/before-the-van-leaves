@@ -237,6 +237,23 @@ def speak(action):
                                          'model': 'bulbul:v3', 'speaker': 'shubh'})['audios'][0]
 
 
+def translate_prompt(action, language):
+    """Translate a fixed question only. Never send identifiers or operator text."""
+    if language not in ('mr-IN', 'ta-IN', 'kn-IN'):
+        raise ValueError('Unsupported prompt language')
+    # Bare बोर्ड produced words for a wooden plank in live translation.
+    source = QUESTIONS[action].replace('बोर्ड', 'इलेक्ट्रॉनिक सर्किट बोर्ड')
+    result = sarvam('translate', json={
+        'input': source, 'source_language_code': 'hi-IN',
+        'target_language_code': language, 'model': 'sarvam-translate:v1',
+    })['translated_text']
+    if not isinstance(result, str) or not result.strip():
+        raise ValueError('Empty translation')
+    if any(word in result for word in ('फळी', 'ಹಲಗೆ', 'பலகை')) and 'बोर्ड' in source:
+        raise ValueError('Ambiguous part translation')
+    return result.strip()
+
+
 class Desk(BaseHTTPRequestHandler):
     def reply(self, body, status=200, html=False):
         raw = body if html else json.dumps(body).encode()
@@ -273,6 +290,8 @@ class Desk(BaseHTTPRequestHandler):
                 raise ValueError
             if self.path == '/speak':
                 return self.reply({'wav': speak(fields['action'])})
+            if self.path == '/translate' and set(fields) == {'action', 'language'}:
+                return self.reply({'text': translate_prompt(fields['action'], fields['language'])})
             if self.path in ('/preview', '/report', '/receipt', '/reset'):
                 try:
                     return self.reply(handle_job(self.path, fields))
