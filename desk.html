@@ -4,119 +4,379 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Before the Van Leaves · Repair desk</title>
 <style>
-*{box-sizing:border-box}body{background:#f3f3eb;color:#172b29;margin:0;font:16px/1.45 system-ui}
-main{width:min(910px,94%);margin:5vh auto}header,section,article{padding:clamp(16px,3vw,30px)}
-header{background:#113d39;color:white;border-radius:20px 20px 0 0}
-h1,h2,p{margin:6px 0 14px}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.045em}
-small{font:700 12px monospace;letter-spacing:1px;text-transform:uppercase}
-section{background:white;border-radius:0 0 20px 20px}article{background:#e8efeb;border-radius:14px;margin-bottom:18px}
-button,input{font:inherit;border-radius:9px;padding:10px 14px;border:1px solid #b7c8c3;background:white;color:inherit;margin:4px 0}
-button{cursor:pointer}button:hover{border-color:#113d39}button:disabled{opacity:.5;cursor:default}
-.primary{background:#176758;color:white}input{width:100%}#status{color:#784300}
-#prompt{font-size:1.4em}#history{padding-left:22px}li{margin:6px 0}#player{vertical-align:middle;max-width:100%}
+*{box-sizing:border-box}
+:root{--ink:#142f2a;--muted:#536762;--line:#d8e1dc;--pine:#105b49;--mint:#e8f4ec}
+body{margin:0;color:var(--ink);background:#f4f6f2;font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main,.bar{width:min(1090px,94%);margin:auto}
+header{background:#113c34;color:white}
+.bar,.row,.actions,button{display:flex;align-items:center;gap:10px}
+.row,.bar{justify-content:space-between;flex-wrap:wrap}
+.bar{padding:17px 0}
+h1,h2,p,dl,ol{margin:0}
+h1{font-size:clamp(20px,3vw,26px);letter-spacing:-.04em;font-weight:650}
+h2{font-size:20px;letter-spacing:-.025em;font-weight:650}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#van{color:#ffda84;width:45px;height:34px}
+#mode{color:#d7ede2;font-size:14px}
+main{padding:24px 0}
+small,.eyebrow{font:600 12px/1.4 "Segoe UI",system-ui;letter-spacing:.075em;text-transform:uppercase;color:var(--muted)}
+button,input{border:1px solid #b7c9c1;background:white;font:inherit;color:inherit;border-radius:8px;padding:10px 14px;min-width:0}
+input{width:100%;font-size:16px}
+button{justify-content:center;cursor:pointer;font-weight:600;font-size:14px;gap:7px}
+button:hover:enabled{border-color:var(--pine);box-shadow:0 0 0 1px var(--pine)}
+:focus-visible{outline:3px solid #2583b9;outline-offset:3px}
+button:disabled{opacity:.56;cursor:default}
+.primary{background:var(--pine);border-color:var(--pine);color:white}
+.subtle{background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;color:var(--muted);padding:5px}
+#jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 20px}
+#jobs button{justify-content:space-between;flex-wrap:wrap;padding:14px 16px;font-size:16px;border-color:var(--line)}
+#jobs [aria-pressed=true]{border-color:var(--pine);box-shadow:inset 0 0 0 1px var(--pine);background:var(--mint)}
+.badge{display:inline-block;font-size:13px;font-weight:600;color:#805010;background:#fff1cf;border-radius:20px;padding:4px 10px}
+.mismatch{background:#ffe7df;color:#983c21}
+.waived{background:#ecf0f3;color:#455765}
+.matched{background:#d5f0e1;color:#125940}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);gap:18px;align-items:start}
+section,aside{background:white;border-radius:15px;border:1px solid var(--line);padding:clamp(16px,2.2vw,26px);min-width:0}
+article{background:var(--mint);padding:20px;border-radius:12px;margin:18px 0}
+#prompt{font-size:clamp(21px,2.35vw,28px);line-height:1.45;font-weight:600;margin:8px 0 3px}
+#summary{font-size:17px}
+#languageBar{margin-top:15px}
+#languageBar button,select{padding:7px 10px}
+select{border:1px solid #b7c9c1;background:white;border-radius:8px;font:inherit;color:inherit}
+#tag{margin:12px 0;font-size:14px;overflow-wrap:anywhere}
+#copy{padding:6px 10px;margin-top:6px}
+.actions{flex-wrap:wrap}
+#turn input{margin:7px 0 12px}
+#examples{gap:7px;margin:14px 0}
+#examples button{border-radius:18px;font-weight:500;padding:6px 10px}
+#hint,#receiptNote,footer,time{font-size:14px;color:var(--muted)}
+#proposal,#notice{border-left:4px solid var(--pine);padding:13px;background:#edf6f0;margin-top:14px;overflow-wrap:anywhere}
+#proposal .actions{margin-top:10px}
+#notice{background:#fff0d1;border-color:#b97119;margin:0 0 16px}
+#status:not(:empty){margin-top:12px;font-weight:600}
+dl{margin-top:12px;display:grid;grid-template-columns:auto 1fr;gap:9px;color:var(--muted);font-size:14px}
+dd{margin:0;text-align:right;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+#expected{color:var(--pine)}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+#receiptNote{margin:9px 0}
+#receipt{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}
+label{font-size:14px;font-weight:600;min-width:0}
+#receipt input{margin-top:4px;padding:8px;font-weight:400}
+#receipt button{grid-column:1/-1}
+#log{margin-top:18px}
+#history{list-style:none;padding:0;max-height:300px;overflow:auto;overflow-wrap:anywhere}
+li{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+li b{margin-right:12px}
+footer{margin:18px 0}
+[hidden]{display:none!important}
+@media(max-width:790px){
+ .grid{grid-template-columns:1fr}
+ #jobs{gap:6px}
+ #jobs button{flex-direction:column;justify-content:start;padding:9px 3px;font-size:14px}
+ .badge{font-size:12px;padding:3px 7px}
+ .bar{gap:5px;padding:12px 0}
+ main{padding-top:15px}
+ #van{width:36px}
+ article{padding:15px}
+}
 </style>
+<header><div class="bar">
+<div class="actions">
+<svg id="van" viewBox="0 0 48 34" aria-hidden="true"><path d="M3 15V6h26v19H17M7 25H3v-4m26-10h8l7 8v6h-3m-10 0h-2m4-10v4h10M1 18h10M6 14h9"/><circle cx="12" cy="25" r="4.5"/><circle cx="36" cy="25" r="4.5"/></svg>
+<h1>Before the Van Leaves</h1></div>
+<span id="mode">Repair desk</span>
+</div></header>
 <main>
-<header><small>Repair desk &nbsp; / &nbsp; Training job 042</small>
-<h1>Before the Van Leaves</h1>
-One control board issued · Warranty exchange · Return required</header>
+<div class="row"><small>Training jobs · Warranty repairs</small><button class="subtle" id="refresh">Refresh jobs</button></div>
+<nav id="jobs" aria-label="Training jobs"></nav>
+<p id="notice" role="alert" hidden></p>
+<div id="workspace" hidden>
+<div class="grid">
 <section>
+<div class="row"><h2 id="title"></h2><button class="subtle" id="reset">Reset job</button></div>
 <article aria-live="polite">
-<small id="part">Installation unconfirmed</small>
-<h2 id="prompt" lang="hi">क्या आपने नया बोर्ड लगाया था?</h2>
-<p id="summary">Was the replacement installed?</p>
-<button id="hear" disabled>Hear in Hindi</button> <audio id="player" controls hidden></audio>
-</article>
-<label for="answer"><b>Technician report</b></label>
-<form id="turn">
-<input id="answer" maxlength="250" required placeholder="Speak or type a short reply" autocomplete="off">
-<button type="button" id="record" disabled>Record reply</button>
-<button class="primary">Review answer</button>
-<button type="button" id="reset">Reset job</button>
-</form>
-<p id="mode"></p>
-<div id="examples">Try a reply &nbsp;
-<button>Not installed</button> <button>Installed</button> <button>In the van</button> <button>Courier ko diya</button>
+<small id="part"></small>
+<p id="prompt" lang="hi"></p>
+<p id="summary"></p>
+<div id="languageBar" class="actions">
+<button id="hear" disabled>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+<span>Hear in Hindi</span></button><audio id="player" hidden></audio>
 </div>
-<p id="status" role="status"></p>
-<button id="accept" class="primary" hidden>Confirm report</button>
-<hr>
-<small>Job history · Warehouse receipt pending</small>
-<ol id="history"></ol>
-No stock or billing changes. Use fictional details only.
+</article>
+<form id="turn">
+<label for="answer">Technician report</label>
+<input id="answer" maxlength="250" required placeholder="Speak or type a short reply" autocomplete="off">
+<div class="actions">
+<button class="primary">Review answer</button>
+<button type="button" id="record" disabled>
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></svg>
+<span>Record reply</span></button>
+</div>
+</form>
+<div class="actions" id="examples">Try
+<button>Not installed</button><button>Installed</button><button>In the van</button><button>Courier ko diya</button>
+</div>
+<p id="hint"></p>
+<div role="status" id="status"></div>
+<div id="proposal" hidden>
+<b id="reviewJob"></b><p id="review"></p>
+<div class="actions"><button id="accept" class="primary">Confirm report</button><button id="edit">Edit</button></div>
+</div>
 </section>
+<aside>
+<h2>Return details</h2>
+<dl>
+<dt>Replacement</dt><dd id="new"></dd>
+<dt>Original board</dt><dd id="old"></dd>
+<dt>Return policy</dt><dd id="policy"></dd>
+<dt>Installation</dt><dd id="installation"></dd>
+<dt>Reported custody</dt><dd id="custody"></dd>
+<dt>Expected return</dt><dd id="expected"></dd>
+<dt>Review owner</dt><dd id="owner"></dd>
+</dl>
+<div id="tag" hidden><p id="tagText"></p><button id="copy">Copy return label</button></div>
+<hr>
+<div class="row"><b>Warehouse receipt</b><span id="badge"></span></div>
+<p id="scan"></p>
+<p id="receiptNote"></p>
+<form id="receipt" autocomplete="off">
+<label>Receipt job<input id="receiptJob" required maxlength="3" pattern="[0-9]{3}" inputmode="numeric" placeholder="Job ID"></label>
+<label>Receipt SKU<input id="sku" required maxlength="40" placeholder="Part code"></label>
+<button>Check receipt</button>
+</form>
+</aside>
+</div>
+<section id="log">
+<div class="row"><h2>Job history</h2><small id="revision"></small></div>
+<ol id="history"></ol>
+</section>
+</div>
+<footer>Fictional training data only. A technician report cannot verify a receipt. No stock or billing changes.</footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
-const initial={installed:'unclear',custody:'unknown',action:'clarify'};
-let job=initial, proposed=null, recorder, playback, version=0;
-const labels={'clarify':'Was the replacement installed?', 'ask custody':'Where is the removed board?',
-'locate unused':'Where is the unused replacement?', 'return pending':'Removed board with technician. Return pending.',
-'receipt pending':'Removed board with courier. Await receipt.', 'unused courier':'Unused replacement with courier. Await receipt.',
-'unused van':'Unused replacement in van. Return pending.'};
+const labels={
+ 'clarify':'Was the replacement installed?', 'ask custody':'Where is the removed board?',
+ 'locate unused':'Where is the unused replacement?', 'return pending':'Removed board with technician. Return pending.',
+ 'receipt pending':'Removed board with courier. Await receipt.', 'unused courier':'Unused replacement with courier. Await receipt.',
+ 'unused van':'Unused replacement in van. Return pending.', 'check evidence':'Check the receipt against the job and part.',
+ 'waived':'Return waived under this policy.', 'review ready':'Ready for supervisor review.'
+};
+const installs={yes:'Installed',no:'Not installed',unclear:'Unconfirmed'};
+const custody={unknown:'Unknown',courier:'Courier','with tech':'Technician'};
+const badges={pending:'Pending',mismatch:'Mismatch',matched:'Matched',waived:'Waived'};
+let jobs=[],job,proposed,recorder,version=0,busy=false,voice=false;
+const canRecord=navigator.mediaDevices?.getUserMedia && window.MediaRecorder?.isTypeSupported('audio/webm');
+function notice(message=''){
+ el('notice').hidden=!message;
+ el('notice').textContent=message;
+}
+function controls(){
+ el('hear').disabled=!voice || busy;
+ el('record').disabled=!voice || !canRecord || busy;
+ el('workspace').inert=busy;
+ el('jobs').inert=busy;
+ el('refresh').disabled=busy;
+}
+function stopAudio(){
+ el('player').pause();
+ el('hear').querySelector('span').textContent='Hear in Hindi';
+}
 function cancel(){
- version++; proposed=null; el('accept').hidden=true; el('status').textContent='';
- el('player').pause(); el('player').hidden=true;
+ version++;
+ proposed=null;
+ el('proposal').hidden=true;
+ el('status').textContent='';
+ notice();
+ stopAudio();
+ if(recorder?.state==='recording') recorder.stop();
+ el('record').querySelector('span').textContent='Record reply';
 }
-async function send(path,body){
- const response=await fetch('/'+path,{method:'POST',body:body instanceof Blob?body:JSON.stringify(body)});
- if(!response.ok) throw Error('Could not complete this turn. Try the typed controls.');
- return response.json();
+function badge(node,state){
+ node.className='badge '+state;
+ node.textContent=badges[state];
 }
+function show(next){
+ cancel();
+ job=next;
+ el('workspace').hidden=false;
+ el('turn').reset();
+ el('receipt').reset();
+ el('jobs').replaceChildren(...jobs.map(item=>{
+  const button=document.createElement('button');
+  button.textContent='Job '+item.job_id;
+  button.setAttribute('aria-pressed',item.job_id===job.job_id);
+  badge(button.appendChild(document.createElement('span')),item.receipt);
+  button.onclick=()=>show(item);
+  return button;
+ }));
+ el('title').textContent='Handover · Job '+job.job_id;
+ el('part').textContent={yes:'Removed board',no:'Unused replacement',unclear:'Confirm installation'}[job.installed];
+ el('prompt').textContent=job.question;
+ el('summary').textContent=labels[job.action];
+ el('new').textContent=job.new_sku;
+ el('old').textContent=job.old_sku;
+ el('policy').textContent=job.policy==='waived'?'Original board waived':'Required';
+ el('installation').textContent=installs[job.installed];
+ el('custody').textContent=custody[job.custody];
+ el('expected').textContent=job.expected_sku || (job.receipt==='waived'?'None':'Confirm installation');
+ el('owner').textContent=job.owner;
+ badge(el('badge'),job.receipt);
+ el('receipt').hidden=!job.expected_sku || ['matched','waived'].includes(job.receipt);
+ el('tag').hidden=el('receipt').hidden;
+ el('tagText').textContent=['Expected return only','Job '+job.job_id,'v'+job.version,job.expected_sku,
+  job.installed==='yes'?'Removed faulty board':'Unused replacement'].join(' · ');
+ el('copy').textContent='Copy return label';
+ el('scan').textContent=job.scan?'Scan · '+job.scan.job_id+' / '+job.scan.sku:'';
+ const notes={
+  waived:'This job requires no warehouse return.',
+  matched:'Job and SKU match the simulated warehouse record.',
+  mismatch:'Job or SKU differs. Check the history and enter a corrected simulated receipt.',
+  pending:job.expected_sku?'Supervisor simulator · Enter the job and part code from the warehouse receipt.':'Confirm installation first to identify the expected part.'
+ };
+ el('receiptNote').textContent=notes[job.receipt];
+ el('revision').textContent='Job '+job.job_id+' · Version '+job.version;
+ el('history').replaceChildren(...job.history.map(event=>{
+  const row=document.createElement('li');
+  row.appendChild(document.createElement('b')).textContent=event.actor;
+  const time=row.appendChild(document.createElement('time'));
+  time.dateTime=event.time;
+  time.textContent=new Date(event.time).toLocaleString();
+  row.appendChild(document.createElement('p')).textContent=event.summary;
+  return row;
+ }));
+ if(!job.history.length) el('history').appendChild(document.createElement('li')).textContent='No reports yet.';
+}
+async function request(path,body){
+ const response=await fetch('/'+path,body?{method:'POST',body:body instanceof Blob?body:JSON.stringify(body)}:{});
+ const data=await response.json();
+ if(!response.ok) throw Error(response.status===409?'This job has changed. Refresh jobs and review the latest report.':data.error || 'Please retry.');
+ return data;
+}
+async function load(){
+ cancel();
+ busy=true;controls();
+ try{
+  const data=await request('jobs');
+  jobs=data.jobs;
+  show(jobs.find(item=>item.job_id===job?.job_id) || jobs[0]);
+ }catch{notice('Could not load jobs. Check the local server and refresh jobs.')}
+ finally{busy=false;controls()}
+}
+function identity(){return {job_id:job.job_id,version:job.version}}
+async function save(path,fields){
+ if(busy)return;
+ cancel();
+ busy=true;controls();
+ try{
+  const next=await request(path,fields);
+  jobs=jobs.map(item=>item.job_id===next.job_id?next:item);
+  show(next);
+  el('status').textContent={report:'Report saved.',receipt:'Receipt check · '+badges[next.receipt],reset:'Training state restored. History retained.'}[path];
+ }catch(err){notice(err.message+' Check job history before retrying.')}
+ finally{busy=false;controls()}
+}
+el('refresh').onclick=load;
+el('copy').onclick=async()=>{
+ const current=job;
+ try{
+  await navigator.clipboard.writeText(el('tagText').textContent);
+  if(job===current)el('copy').textContent='Label copied';
+ }catch{if(job===current)notice('Clipboard unavailable. Select the return label and copy it manually.')}
+};
+el('reset').onclick=()=>{
+ if(confirm('Restore training job '+job.job_id+' to its starting state? History will be retained.'))
+  save('reset',{...identity(),event_id:crypto.randomUUID()});
+};
+el('receipt').onsubmit=e=>{
+ e.preventDefault();
+ save('receipt',{...identity(),event_id:crypto.randomUUID(),receipt_job_id:el('receiptJob').value.trim(),sku:el('sku').value.trim()});
+};
 el('answer').oninput=cancel;
 el('examples').onclick=e=>{
- if(e.target.tagName==='BUTTON'){cancel();el('answer').value=e.target.textContent; el('turn').requestSubmit()}
+ if(e.target.tagName==='BUTTON'){
+  el('answer').value=e.target.textContent;
+  el('turn').requestSubmit();
+ }
 };
 el('turn').onsubmit=async e=>{
- e.preventDefault();cancel();const v=version;
- const text=el('answer').value;
+ e.preventDefault();
+ cancel();
+ const v=version,fields={...identity(),text:el('answer').value};
  try{
-  const result=await send('preview',{text,installed:job.installed,custody:job.custody});
+  const result=await request('preview',fields);
   if(v!==version)return;
-  el('status').textContent='Next step · '+labels[result.action];
-  proposed={text,result}; el('accept').hidden=false;
- }catch(err){if(v===version)el('status').textContent=err.message}
+  if(result.action==='clarify'){
+   el('status').textContent='Could not confirm that report. Try one clear installation or custody statement.';
+   return;
+  }
+  proposed={...fields,event_id:crypto.randomUUID()};
+  el('reviewJob').textContent='Job '+fields.job_id+' · '+installs[result.installed]+' · Custody: '+custody[result.custody];
+  el('review').textContent=labels[result.action];
+  el('proposal').hidden=false;
+  el('accept').focus();
+ }catch(err){if(v===version)notice(err.message)}
 };
-el('accept').onclick=()=>{
- if(!proposed)return;
- const {text,result}=proposed;
- job=result;cancel();
- el('part').textContent={yes:'Removed board',no:'Unused replacement',unclear:'Confirm installation'}[job.installed];
- el('prompt').textContent=job.question;el('summary').textContent=labels[job.action];
- const row=document.createElement('li'); row.textContent=text+' → '+labels[job.action];el('history').prepend(row);
- el('answer').value='';
-};
-el('reset').onclick=()=>location.reload();
+el('accept').onclick=()=>{if(proposed)save('report',proposed)};
+el('edit').onclick=()=>{cancel();el('answer').focus()};
+el('player').onended=stopAudio;
 el('hear').onclick=async()=>{
- cancel();const v=version;
+ const label=el('hear').querySelector('span');
+ const stopping=label.textContent!=='Hear in Hindi';
+ cancel();
+ if(stopping)return;
+ const v=version;
+ label.textContent='Cancel playback';
  try{
-  const {wav}=await send('speak',{action:job.action}); if(v!==version)return;
-  const p=el('player');p.src='data:audio/wav;base64,'+wav;p.hidden=false;await p.play();
- }catch(err){if(v===version)el('status').textContent=err.message}
+  const {wav}=await request('speak',{action:job.action});
+  if(v!==version)return;
+  const player=el('player');
+  player.src='data:audio/wav;base64,'+wav;
+  label.textContent='Stop playback';
+  await player.play();
+ }catch{if(v===version){stopAudio();notice('Playback unavailable. Read the prompt above.');}}
 };
 el('record').onclick=async()=>{
  if(recorder?.state==='recording'){recorder.stop();return}
- cancel();const v=version;let stream;
+ cancel();
+ const v=version;
+ let stream;
  try{
   stream=await navigator.mediaDevices.getUserMedia({audio:true});
   if(v!==version){stream.getTracks().forEach(t=>t.stop());return}
-  const rec=new MediaRecorder(stream,{mimeType:'audio/webm'});recorder=rec;
-  const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+  const rec=new MediaRecorder(stream,{mimeType:'audio/webm'});
+  recorder=rec;
+  const chunks=[];
+  rec.ondataavailable=e=>chunks.push(e.data);
   rec.onstop=async()=>{
-   stream.getTracks().forEach(t=>t.stop());el('record').textContent='Record reply';
+   stream.getTracks().forEach(t=>t.stop());
    if(v!==version)return;
+   el('record').querySelector('span').textContent='Record reply';
    el('status').textContent='Transcribing…';
    try{
-    const {text}=await send('listen',new Blob(chunks,{type:'audio/webm'}));
-    if(v===version){el('answer').value=text;el('status').textContent='Check the transcript before reviewing.'}
-   }catch(err){if(v===version)el('status').textContent=err.message}
+    const {text}=await request('listen',new Blob(chunks,{type:'audio/webm'}));
+    if(v===version){
+     el('answer').value=text;
+     el('status').textContent='Check the transcript before reviewing.';
+    }
+   }catch{if(v===version)el('status').textContent='Transcription unavailable. Type a reply.'}
   };
-  rec.start();el('record').textContent='Stop and transcribe';
+  rec.start();
+  el('record').querySelector('span').textContent='Stop and transcribe';
   setTimeout(()=>{if(rec.state==='recording')rec.stop()},12000);
- }catch{stream?.getTracks().forEach(t=>t.stop());el('status').textContent='Microphone unavailable. Type a reply.'}
+ }catch{
+  stream?.getTracks().forEach(t=>t.stop());
+  if(v===version)el('status').textContent='Microphone unavailable. Type a reply.';
+ }
 };
-fetch('/status').then(r=>r.json()).then(({voice})=>{
- el('mode').textContent=voice?'Voice enabled · Recordings up to 12s go to Sarvam. Review text before confirming.':'Offline demo · Type or tap an example. Voice requires a server key.';
- el('hear').disabled=!voice;el('record').disabled=!voice||!window.MediaRecorder?.isTypeSupported('audio/webm');
+request('status').catch(()=>({voice:false})).then(data=>{
+ voice=data.voice;
+ el('mode').textContent=voice?'Hindi playback · '+(canRecord?'Voice enabled':'Typed replies'):'Offline demo · Typed replies';
+ el('hint').textContent=!voice?'Type or tap an example. Voice requires a server key.':canRecord?
+  'Recordings up to 12s go to Sarvam. Check the text before confirming.':'WebM recording unavailable. Type a reply or tap an example.';
+ controls();
 });
+load();
 </script>
 </html>
